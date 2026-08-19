@@ -143,6 +143,11 @@
     #define PACKET_RX_TIMEOUT_MS    ( 30000U )
 #endif
 
+// BIOBOT
+#ifndef MQTT_PINGREQ_SEND_RETRIES
+    #define MQTT_PINGREQ_SEND_RETRIES 3     /*max number of ping retries*/
+#endif
+
 /**
  * @brief The maximum duration between non-empty network reads while
  * receiving an MQTT packet via the #MQTT_ProcessLoop or #MQTT_ReceiveLoop
@@ -165,7 +170,7 @@
  *
  */
 #ifndef MQTT_RECV_POLLING_TIMEOUT_MS
-    #define MQTT_RECV_POLLING_TIMEOUT_MS    ( 10U )
+    #define MQTT_RECV_POLLING_TIMEOUT_MS    ( 500U ) /*BIOBOT: PREV 10U*/
 #endif
 
 /**
@@ -188,7 +193,7 @@
  *
  */
 #ifndef MQTT_SEND_TIMEOUT_MS
-    #define MQTT_SEND_TIMEOUT_MS    ( 20000U )
+    #define MQTT_SEND_TIMEOUT_MS    ( 1000U ) /*BIOBOT: PREV 20000U*/
 #endif
 
 #ifdef MQTT_SEND_RETRY_TIMEOUT_MS

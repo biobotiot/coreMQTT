@@ -35,6 +35,8 @@
 /* Include config defaults header to get default values of configs. */
 #include "core_mqtt_config_defaults.h"
 
+#include "core_mqtt_default_logging.h"
+
 #ifndef MQTT_PRE_SEND_HOOK
 
 /**
@@ -1363,7 +1365,17 @@ static MQTTStatus_t handleKeepAlive( MQTTContext_t * pContext )
         if( calculateElapsedTime( now, pContext->pingReqSendTimeMs ) >
             MQTT_PINGRESP_TIMEOUT_MS )
         {
-            status = MQTTKeepAliveTimeout;
+            // BIOBOT
+            if (0 < pContext->pingReqSendRetries)
+            {
+                status = MQTT_Ping( pContext );
+                pContext->pingReqSendRetries--;
+                LogError(("ping resp error, retrying (%d) left", pContext->pingReqSendRetries));
+            }
+            else
+            {
+                status = MQTTKeepAliveTimeout;
+            }
         }
     }
     else
@@ -1375,6 +1387,10 @@ static MQTTStatus_t handleKeepAlive( MQTTContext_t * pContext )
         if( ( packetTxTimeoutMs != 0U ) && ( calculateElapsedTime( now, lastPacketTxTime ) >= packetTxTimeoutMs ) )
         {
             status = MQTT_Ping( pContext );
+
+            // BIOBOT
+            pContext->lastPacketRxTime = now;
+            pContext->pingReqSendRetries = MQTT_PINGREQ_SEND_RETRIES;
         }
         else
         {
@@ -1383,6 +1399,9 @@ static MQTTStatus_t handleKeepAlive( MQTTContext_t * pContext )
             if( ( timeElapsed != 0U ) && ( timeElapsed >= PACKET_RX_TIMEOUT_MS ) )
             {
                 status = MQTT_Ping( pContext );
+                // BIOBOT
+                pContext->lastPacketRxTime = now;
+                pContext->pingReqSendRetries = MQTT_PINGREQ_SEND_RETRIES;
             }
         }
     }
@@ -2746,6 +2765,9 @@ MQTTStatus_t MQTT_Connect( MQTTContext_t * pContext,
         pContext->keepAliveIntervalSec = pConnectInfo->keepAliveSeconds;
         pContext->waitingForPingResp = false;
         pContext->pingReqSendTimeMs = 0U;
+        pContext->pingReqSendRetries = 0U;
+        pContext->lastPacketTxTime = pContext->getTime();
+        pContext->lastPacketRxTime = pContext->lastPacketTxTime;
     }
     else
     {

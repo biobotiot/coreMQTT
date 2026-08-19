@@ -246,6 +246,7 @@ typedef struct MQTTContext
     uint16_t keepAliveIntervalSec; /**< @brief Keep Alive interval. */
     uint32_t pingReqSendTimeMs;    /**< @brief Timestamp of the last sent PINGREQ. */
     bool waitingForPingResp;       /**< @brief If the library is currently awaiting a PINGRESP. */
+    uint8_t pingReqSendRetries;    /**< @brief Number of retries for sending PINGREQ. */ // BIOBOT
 } MQTTContext_t;
 
 /**
